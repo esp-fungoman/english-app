@@ -119,12 +119,23 @@ export function WordDrawer({
     setDraft((current) => ({ ...current, [field]: value }));
   }
   function toggleCategory(id: string, checked: boolean) {
-    setField(
-      'categoryIds',
+    const toggle = (ids: string[]) =>
       checked
-        ? [...draft.categoryIds, id]
-        : draft.categoryIds.filter((value) => value !== id),
-    );
+        ? [...ids.filter((value) => value !== id), id]
+        : ids.filter((value) => value !== id);
+    // A unit ticked before the profile categories were chosen copied the old
+    // list; units still matching it follow the profile so they are not saved
+    // without a group. Units given their own groups keep them.
+    setDraft((current) => ({
+      ...current,
+      categoryIds: toggle(current.categoryIds),
+      units: current.units.map((link) =>
+        link.categoryIds.length === current.categoryIds.length &&
+        link.categoryIds.every((value) => current.categoryIds.includes(value))
+          ? { ...link, categoryIds: toggle(link.categoryIds) }
+          : link,
+      ),
+    }));
   }
   async function save(event: FormEvent, next: boolean) {
     event.preventDefault();
