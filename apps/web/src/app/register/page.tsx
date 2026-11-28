@@ -3,6 +3,7 @@
 import { StudentMascot } from '../../components/animations/student-animation';
 
 import Link from 'next/link';
+import { BrandCredit, BrandLockup } from '../../components/brand-signature';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AvatarPicker } from '../../components/avatar-picker';
@@ -101,6 +102,7 @@ export default function RegisterPage() {
       <div className="auth-hero">
         <StudentMascot />
         <p className="speech">Tạo tài khoản học nhé!</p>
+        <BrandLockup className="auth-lockup" />
       </div>
       <div className="auth-body">
         <p className="brand-pill">Học từ vựng</p>
@@ -261,6 +263,7 @@ export default function RegisterPage() {
       <p className="auth-switch muted">
         Đã có tài khoản? <Link href="/login">Đăng nhập</Link>
       </p>
+      <BrandCredit className="auth-credit" />
     </main>
   );
 }

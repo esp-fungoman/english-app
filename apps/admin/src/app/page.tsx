@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { API, errorText, request } from '../lib/admin';
+import { CreatorCredit } from '../components/creator-signature';
 export default function AdminLogin() {
   const router = useRouter();
   const [username, setUsername] = useState('');
@@ -70,9 +71,7 @@ export default function AdminLogin() {
             <span className="login-star">✦</span>
           </div>
         </div>
-        <p className="login-footer">
-          Những bài học tốt bắt đầu từ sự chuẩn bị.
-        </p>
+        <CreatorCredit />
       </section>
       <section className="login-form-area">
         <div className="login-form-wrap">

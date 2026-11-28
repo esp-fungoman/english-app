@@ -7,6 +7,11 @@ import {
 
 import { StudentLoading } from '../../components/animations/student-animation';
 
+import {
+  COPYRIGHT_YEAR,
+  CREATOR_NAME,
+  Signature,
+} from '../../components/brand-signature';
 import Link from 'next/link';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -199,6 +204,16 @@ export default function ReportPage() {
           </div>
         </>
       ) : null}
+      <footer className="report-credit" lang="en">
+        <div className="report-credit-mark">
+          <Signature decorative />
+          <strong>{CREATOR_NAME}</strong>
+        </div>
+        <p>Curriculum by {CREATOR_NAME}</p>
+        <p className="report-credit-copy">
+          © {COPYRIGHT_YEAR} {CREATOR_NAME}. All rights reserved.
+        </p>
+      </footer>
     </main>
   );
 }

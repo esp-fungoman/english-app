@@ -114,3 +114,16 @@ ChatGPT Plus prompt:
 - Chuỗi ngày 0 không lửa; ≥1 có lửa, số ngày giữ nguyên. Trophy chỉ khi mọi unit hoàn thành, không bỏ qua unit khóa; khối trống không có trophy; per-student/per-grade và lần ghé sau không phát lại, kể cả reduced motion và storage bị chặn.
 - Empty-state icon xuất hiện đúng ba tình huống thiếu dữ liệu đã xác nhận. Reduced motion, điện thoại và 1920 px giữ chữ, focus và các nút dùng được.
 - Chỉ xác minh production build web; chưa kiểm tra runtime, accessibility, network/preload, persistence hoặc responsive. Không sửa dữ liệu học sinh/Admin để kiểm tra.
+
+## Ghi công tác giả (Ms Minh Phước)
+
+Web ghi công Ms Minh Phước bằng chữ ký cách điệu từ chữ ký tay của cô (nét đều, không phải bản chữ ký pháp lý). Chữ ghi công bằng tiếng Anh; giao diện học sinh vẫn tiếng Việt.
+
+- Đăng nhập / Đăng ký học sinh: lockup (chữ ký + "Ms Minh Phước · English") dưới mascot; cuối trang có badge + "Created by Ms Minh Phước · © 2026".
+- Màn hình kết quả trò chơi: thẻ "Great job!" (hoặc "Keep going!" khi dưới 50% đúng) có chữ ký tự vẽ như cô ký vào bài; không chạy hiệu ứng khi bật giảm chuyển động.
+- Báo cáo: chân trang "Curriculum by Ms Minh Phước" và dòng ©.
+- Admin đăng nhập: chữ ký, tên và dòng © ở cột trái.
+- Không đặt dấu hiệu trong màn hình đang chơi và Ôn nhanh.
+- Icon tab (badge xanh), metadata `author`/`creator`/`copyright` và `humans.txt` ở cả web lẫn admin.
+
+Component: `apps/web/src/components/brand-signature.tsx` (bản admin: `apps/admin/src/components/creator-signature.tsx`). Bản thiết kế: canvas "Ms Minh Phước signature mark".

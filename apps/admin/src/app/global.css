@@ -1766,3 +1766,28 @@ input[type='file']::file-selector-button {
     transform: none;
   }
 }
+
+/* Creator signature (Ms Minh Phước) on the admin login. */
+.creator-signature {
+  display: block;
+  width: 7.5rem;
+  height: auto;
+  overflow: visible;
+}
+.creator-credit {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.creator-credit div {
+  display: grid;
+  gap: 0.15rem;
+}
+.creator-credit strong {
+  font-size: 1rem;
+  color: #2f3a24;
+}
+.creator-credit span {
+  font-size: 0.75rem;
+  color: #5f6b52;
+}
