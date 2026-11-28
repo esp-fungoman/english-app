@@ -24,6 +24,7 @@ export type WordbookData = {
 export type ReviewQuestion = {
   id: string;
   meaningVi: string;
+  imageKey?: string | null;
   choices: { id: string; lemma: string }[];
   selectedWordId: string | null;
   correct: boolean | null;

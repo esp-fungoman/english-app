@@ -1,4 +1,5 @@
 import { ActivityType } from '@prisma/client';
+import { groupDistractors, type CatalogCategory } from './group-distractors';
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
@@ -100,17 +101,27 @@ export function isGameLemma(lemma: string): boolean {
   return gameLemmaProblem(lemma) === null;
 }
 
+/** Groups of the word that can serve as the right answer. */
+function wordGroups(word: RoundWord) {
+  return word.categories.map((entry) => entry.category);
+}
+
+/**
+ * `catalog` is every category in the database: single-word group questions
+ * take their wrong choices from it (see group-distractors.ts).
+ */
 export function isUsableWord(
   activity: ActivityType,
   word: RoundWord,
-  allCategories: CategoryChoice[],
+  catalog: CatalogCategory[],
 ): boolean {
   const lemma = gameLemma(word.lemma);
   if (!isGameLemma(lemma)) return false;
-  if (activity === ActivityType.group) {
-    const accepted = new Set(word.categories.map((c) => c.categoryId));
-    return accepted.size > 0 && allCategories.some((c) => !accepted.has(c.id));
-  }
+  if (activity === ActivityType.group)
+    return (
+      word.categories.length > 0 &&
+      groupDistractors(wordGroups(word), catalog).length > 0
+    );
   if (activity === ActivityType.scramble)
     return new Set(lettersOf(lemma)).size > 1;
   return true;
@@ -119,17 +130,17 @@ export function isUsableWord(
 export function buildPrompt(
   activity: ActivityType,
   word: RoundWord,
-  allCategories: CategoryChoice[],
+  catalog: CatalogCategory[],
 ) {
   const lemma = gameLemma(word.lemma);
   if (activity === ActivityType.group) {
     const accepted = word.categories.map((c) => c.categoryId);
-    const right = shuffle(
-      allCategories.filter((c) => accepted.includes(c.id)),
-    )[0];
-    const wrong = shuffle(
-      allCategories.filter((c) => !accepted.includes(c.id)),
-    ).slice(0, 2);
+    const { id, titleVi } = shuffle(wordGroups(word))[0];
+    const right = { id, titleVi };
+    const wrong = shuffle(groupDistractors(wordGroups(word), catalog)).slice(
+      0,
+      2,
+    );
     return {
       mode: 'single',
       lemma,
@@ -156,16 +167,12 @@ export function buildPrompt(
     }
     return { lemma, letters, wordLengths: lengths, separators: joins };
   }
-  const distractors = shuffle(ALPHABET.filter((c) => !lemma.includes(c))).slice(
-    0,
-    4,
-  );
+  // listen_spell: students pick from the full A–Z board, so no letter bank.
   return {
     lemma,
     blanks: lettersOf(lemma).length,
     wordLengths: lengths,
     separators: joins,
-    bank: shuffle([...lettersOf(lemma), ...distractors]),
   };
 }
 

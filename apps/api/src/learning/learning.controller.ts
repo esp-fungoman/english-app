@@ -201,6 +201,7 @@ export class LearningController {
         return {
           id: question.id,
           meaningVi: snapshot?.meaningVi ?? question.word.word.meaningVi,
+          imageKey: question.word.word.imageKey,
           choices: (question.choiceIds as string[]).map((id) => ({
             id,
             lemma:

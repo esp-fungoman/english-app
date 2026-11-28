@@ -49,6 +49,9 @@ export class AdminContentController {
   ) {}
   @Get('grades')
   async grades() {
+    const catalog = await this.prisma.category.findMany({
+      select: { id: true, slug: true, titleVi: true },
+    });
     const grades = await this.prisma.grade.findMany({
       orderBy: { level: 'asc' },
       include: {
@@ -74,8 +77,9 @@ export class AdminContentController {
                 groupWordsForUnit(rawUnit, grade.units),
                 choicesFor(groupWordsForUnit(rawUnit, grade.units)),
                 true,
+                catalog,
               ) !== null
-            : boardAvailable(words.map(flattenWord)),
+            : boardAvailable(words.map(flattenWord), catalog),
         };
       }),
     }));

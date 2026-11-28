@@ -204,6 +204,7 @@ export class PlayController {
   @UseGuards(StudentGuard)
   async path(@Param('gradeId') gradeId: string, @Req() req: Request) {
     const student = await this.requireStudentGrade(req, gradeId);
+    const catalog = await this.categoryCatalog();
     const units = await this.prisma.unit.findMany({
       where: { gradeId },
       orderBy: { sortOrder: 'asc' },
@@ -227,6 +228,7 @@ export class PlayController {
               groupWords.filter((word) => isGameLemma(word.lemma)),
               categories,
               unit.groupIncludePreviousUnits,
+              catalog,
             ) !== null
           : false;
       const hasContent = unit.activities.some(({ activityType }) =>
@@ -236,7 +238,7 @@ export class PlayController {
           : (activityType === ActivityType.group
               ? groupWords
               : unit.words
-            ).some((word) => isUsableWord(activityType, word, categories)),
+            ).some((word) => isUsableWord(activityType, word, catalog)),
       );
       return {
         id: unit.id,
@@ -267,6 +269,7 @@ export class PlayController {
     if (!rawUnit) throw new NotFoundException('Unit không tồn tại');
     const unit = { ...rawUnit, words: rawUnit.words.map(flattenWord) };
     await this.requireStudentGrade(req, unit.gradeId);
+    const catalog = await this.categoryCatalog();
     const groupWords = await this.groupWordPool(rawUnit);
     const categories = categoryChoices(groupWords);
     const board =
@@ -275,6 +278,7 @@ export class PlayController {
             groupWords.filter((word) => isGameLemma(word.lemma)),
             categories,
             unit.groupIncludePreviousUnits,
+            catalog,
           )
         : null;
     const boardAvailable = board !== null;
@@ -286,7 +290,7 @@ export class PlayController {
         type === ActivityType.group && unit.groupMode === GroupMode.board
           ? boardAvailable
           : (type === ActivityType.group ? groupWords : unit.words).some(
-              (word) => isUsableWord(type, word, categories),
+              (word) => isUsableWord(type, word, catalog),
             ),
     }));
     return {
@@ -302,7 +306,7 @@ export class PlayController {
         unit.groupMode === GroupMode.board
           ? (board?.words.length ?? 0)
           : groupWords.filter((word) =>
-              isUsableWord(ActivityType.group, word, categories),
+              isUsableWord(ActivityType.group, word, catalog),
             ).length,
       categoryTitles: categories.map((category) => category.titleVi),
       activities,
@@ -342,6 +346,7 @@ export class PlayController {
     const cumulative =
       activity === ActivityType.group && unit.groupIncludePreviousUnits;
     const pool = cumulative ? await this.groupWordPool(rawUnit) : unit.words;
+    const catalog = await this.categoryCatalog();
     const categories = categoryChoices(pool);
     const board =
       activity === ActivityType.group && unit.groupMode === GroupMode.board
@@ -349,13 +354,14 @@ export class PlayController {
             pool.filter((word) => isGameLemma(word.lemma)),
             categories,
             cumulative,
+            catalog,
           )
         : null;
     const words =
       activity === ActivityType.group && unit.groupMode === GroupMode.board
         ? (board?.words ?? [])
         : shuffle(
-            pool.filter((word) => isUsableWord(activity, word, categories)),
+            pool.filter((word) => isUsableWord(activity, word, catalog)),
           ).slice(0, cumulative ? undefined : 8);
     if (!words.length)
       throw new BadRequestException('Hoạt động chưa có đủ nội dung');
@@ -380,7 +386,7 @@ export class PlayController {
                     ),
                   choices: board.groups,
                 }
-              : buildPrompt(activity, word, categories),
+              : buildPrompt(activity, word, catalog),
           })),
         },
       },
@@ -599,6 +605,13 @@ export class PlayController {
         include: sessionInclude,
       });
       return this.formatSession(recorded);
+    });
+  }
+
+  /** Every category: wrong group choices come from the whole catalog. */
+  private categoryCatalog() {
+    return this.prisma.category.findMany({
+      select: { id: true, slug: true, titleVi: true },
     });
   }
 

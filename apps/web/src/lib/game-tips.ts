@@ -18,7 +18,7 @@ export const GAME_TIPS: Record<Activity, readonly string[]> = {
   ],
   listen_spell: [
     'Bấm loa để nghe từ rồi từng chữ. Có thể bấm Nghe lại.',
-    'Chạm các chữ đúng vào ô theo thứ tự. Trong khay có cả chữ nhiễu.',
+    'Chọn chữ trong bảng A–Z theo thứ tự. Có thể chọn một chữ nhiều lần.',
     'Muốn sửa, bấm Gỡ hoặc Xóa hết. Xếp đủ rồi bấm Kiểm tra.',
   ],
 };

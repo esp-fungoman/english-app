@@ -5,6 +5,10 @@ import { usePreloadAnswerAnimation } from '../../../../components/animations/stu
 
 import { getResultMood } from '../../../../lib/result-mood';
 import { ResultReaction } from '../../../../components/animations/result-reaction';
+import {
+  CREATOR_NAME,
+  Signature,
+} from '../../../../components/brand-signature';
 
 import {
   StudentAnimation,
@@ -111,6 +115,8 @@ export default function PlayPage() {
   const masteryRefresh = useRef<Promise<void> | null>(null);
   const speechTimer = useRef<number | null>(null);
   const speechRun = useRef(0);
+  // Chrome can garbage-collect queued utterances and stop mid-word; keep them.
+  const speechQueue = useRef<SpeechSynthesisUtterance[]>([]);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const exitButton = useRef<HTMLButtonElement>(null);
@@ -126,7 +132,7 @@ export default function PlayPage() {
   const item = session?.items[index];
   const tileDraftKey =
     item && session
-      ? `${key}:tiles:${session.id}:${item.attemptId}${activity === 'scramble' ? ':alphabet' : ''}`
+      ? `${key}:tiles:${session.id}:${item.attemptId}:alphabet`
       : '';
 
   const flushHeartbeat = useCallback(async () => {
@@ -386,8 +392,7 @@ export default function PlayPage() {
         saved.every(
           (value) =>
             Number.isInteger(value) && value >= 0 && value < bank.length,
-        ) &&
-        (activity === 'scramble' || new Set(saved).size === saved.length)
+        )
       ) {
         setPicked(saved);
         return;
@@ -466,8 +471,11 @@ export default function PlayPage() {
       return;
     }
     const run = ++speechRun.current;
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    const wasSpeaking = synth.speaking || synth.pending;
+    synth.cancel();
     if (speechTimer.current) window.clearTimeout(speechTimer.current);
+    speechTimer.current = null;
     setError('');
     setAudioError(false);
     setHeard(true);
@@ -480,37 +488,48 @@ export default function PlayPage() {
       if (run !== speechRun.current) return;
       if (speechTimer.current) window.clearTimeout(speechTimer.current);
       speechTimer.current = null;
+      speechQueue.current = [];
       setSpeaking(false);
     };
     const failSpeech = (message: string) => {
       if (run !== speechRun.current) return;
       speechRun.current += 1;
-      window.speechSynthesis.cancel();
+      synth.cancel();
       if (speechTimer.current) window.clearTimeout(speechTimer.current);
       speechTimer.current = null;
+      speechQueue.current = [];
       setSpeaking(false);
       setHeard(false);
       setAudioError(true);
       setError(message);
     };
-    parts.forEach((part, partIndex) => {
+    const utterances = parts.map((part, partIndex) => {
       // Some voices announce uppercase input as "capital A".
       const utterance = new SpeechSynthesisUtterance(
         partIndex === 0 ? part : part.toLowerCase(),
       );
       utterance.lang = 'en-US';
       utterance.rate = partIndex === 0 ? 0.82 : 0.72;
+      // No time limit: long words and slow voices play to the end. Tapping
+      // Nghe lại restarts if a voice ever stalls.
       if (partIndex === parts.length - 1) utterance.onend = finishSpeech;
       utterance.onerror = () =>
         failSpeech(
           'Không phát được âm thanh. Hãy thử lại hoặc dùng trình duyệt khác nhé.',
         );
-      window.speechSynthesis.speak(utterance);
+      return utterance;
     });
-    speechTimer.current = window.setTimeout(
-      () => failSpeech('Âm thanh chưa phát xong. Hãy thử nghe lại nhé.'),
-      Math.max(6000, parts.length * 1500),
-    );
+    speechQueue.current = utterances;
+    const play = () => {
+      if (run !== speechRun.current) return;
+      synth.resume();
+      utterances.forEach((utterance) => synth.speak(utterance));
+    };
+    // Speaking right after cancel() clips or drops the first word in Chrome
+    // and Safari. Only wait when something was playing: the first tap must
+    // speak inside the gesture for iOS to allow audio.
+    if (wasSpeaking) window.setTimeout(play, 150);
+    else play();
   }
 
   async function answer(value: Record<string, unknown>): Promise<boolean> {
@@ -1060,7 +1079,23 @@ export default function PlayPage() {
                 Bạn vừa đạt một sao cho trò này!
               </p>
             ) : null}
-            <p className="lede">Mỗi lần luyện là một lần giỏi hơn.</p>
+            <div className="result-signoff" lang="en">
+              <p className="result-signoff-title">
+                {resultMood === 'tryAgain' ? 'Keep going!' : 'Great job!'}
+              </p>
+              <p className="result-signoff-note">
+                {resultMood === 'tryAgain'
+                  ? 'Practise once more and you will get there.'
+                  : 'Keep practising — see you in the next unit.'}
+              </p>
+              <Signature
+                key={session.id}
+                animate={!reducedMotion}
+                decorative
+                className="result-signoff-signature"
+              />
+              <p className="result-signoff-name">— {CREATOR_NAME}</p>
+            </div>
             {error ? (
               <p className="bad" role="alert">
                 {error}

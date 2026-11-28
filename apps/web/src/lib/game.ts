@@ -43,10 +43,9 @@ export function letterChoices(
     marks.every((mark) => [' ', '-', "'"].includes(mark))
       ? (marks as string[])
       : wordLengths.slice(1).map(() => ' ');
+  // Both spelling games pick from the full A–Z board; a letter can repeat.
   return {
-    bank: isScramble
-      ? 'abcdefghijklmnopqrstuvwxyz'.split('')
-      : ((prompt.bank as string[]) ?? []),
+    bank: 'abcdefghijklmnopqrstuvwxyz'.split(''),
     slots,
     wordLengths,
     separators,

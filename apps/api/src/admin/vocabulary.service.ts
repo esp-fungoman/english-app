@@ -8,7 +8,6 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   boardAvailable,
-  choicesFor,
   cleanLemma,
   flattenWord,
   lemmaInitial,
@@ -17,6 +16,7 @@ import {
   searchable,
   unitWordInclude,
 } from '../curriculum/words';
+import type { CatalogCategory } from '../play/group-distractors';
 
 export const PARTS_OF_SPEECH = [
   'noun',
@@ -83,21 +83,25 @@ export function ids(value: unknown): string[] {
     throw new BadRequestException('Danh sách lựa chọn không hợp lệ');
   return [...new Set(value)];
 }
-type UnitContext = { choices: ReturnType<typeof choicesFor>; board: boolean };
-function format(word: Entry, cache = new Map<string, UnitContext>()) {
+type UnitContext = { board: boolean };
+function format(
+  word: Entry,
+  catalog: CatalogCategory[],
+  cache = new Map<string, UnitContext>(),
+) {
   const usages = word.units.map((link) => {
     let context = cache.get(link.unitId);
     if (!context) {
       const words = link.unit.words.map(flattenWord);
       context = {
-        choices: choicesFor(words),
-        board: link.unit.groupMode !== 'board' || boardAvailable(words),
+        board:
+          link.unit.groupMode !== 'board' || boardAvailable(words, catalog),
       };
       cache.set(link.unitId, context);
     }
     const activities = playability(
       { lemma: word.lemma, categories: link.categories },
-      context.choices,
+      catalog,
     );
     for (const type of Object.keys(activities) as (keyof typeof activities)[]) {
       if (!link.unit.activities.some((item) => item.activityType === type))
@@ -143,13 +147,18 @@ function format(word: Entry, cache = new Map<string, UnitContext>()) {
 @Injectable()
 export class VocabularyService {
   constructor(private readonly prisma: PrismaService) {}
+  private catalog() {
+    return this.prisma.category.findMany({
+      select: { id: true, slug: true, titleVi: true },
+    });
+  }
   async get(id: string) {
     const word = await this.prisma.word.findUnique({
       where: { id },
       include: wordInclude,
     });
     if (!word) throw new NotFoundException('Từ không tồn tại');
-    return format(word);
+    return format(word, await this.catalog());
   }
   async list(query: Record<string, string | undefined>) {
     const q = searchable(query.q ?? '');
@@ -173,8 +182,9 @@ export class VocabularyService {
       orderBy: [{ lemma: 'asc' }, { meaningKey: 'asc' }, { id: 'asc' }],
     });
     const cache = new Map<string, UnitContext>();
+    const catalog = await this.catalog();
     const filtered = words
-      .map((word) => format(word, cache))
+      .map((word) => format(word, catalog, cache))
       .filter((word) => {
         const scope = grades.length || units.length || categories.length;
         const fits = word.units.some(

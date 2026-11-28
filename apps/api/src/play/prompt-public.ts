@@ -22,7 +22,6 @@ export function publicPrompt(
     blanks: prompt.blanks,
     wordLengths: prompt.wordLengths,
     separators: prompt.separators,
-    bank: prompt.bank,
     speechText: prompt.lemma,
   };
 }

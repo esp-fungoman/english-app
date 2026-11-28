@@ -1,16 +1,48 @@
-import { ActivityType } from '@prisma/client';
-import { CategoryChoice, isUsableWord, RoundWord, shuffle } from './round';
+import { boardDecoy, type CatalogCategory } from './group-distractors';
+import { CategoryChoice, isGameLemma, RoundWord, shuffle } from './round';
 
 export type BoardWord = RoundWord & { id: string };
 
+/** The word has a group on the board and at least one other group to avoid. */
+function fitsBoard(word: RoundWord, groups: CategoryChoice[]) {
+  const accepted = new Set(word.categories.map((c) => c.categoryId));
+  return (
+    isGameLemma(word.lemma) &&
+    accepted.size > 0 &&
+    groups.some((group) => accepted.has(group.id)) &&
+    groups.some((group) => !accepted.has(group.id))
+  );
+}
+
+/**
+ * Groups come from the words. When every word shares one group, one wrong
+ * group from `catalog` (not a catch-all, not close in meaning) is added so the
+ * board still has two groups to choose between.
+ */
 export function buildGroupBoard<T extends BoardWord>(
   words: T[],
   categories: CategoryChoice[],
   includeAll = false,
+  catalog: CatalogCategory[] = [],
 ): { words: T[]; groups: CategoryChoice[] } | null {
-  const usable = words.filter((word) =>
-    isUsableWord(ActivityType.group, word, categories),
-  );
+  if (categories.length === 1) {
+    const [only] = categories;
+    const inGroup = words.filter(
+      (word) =>
+        isGameLemma(word.lemma) &&
+        word.categories.some((entry) => entry.categoryId === only.id),
+    );
+    const decoy = boardDecoy(
+      inGroup.flatMap((word) => word.categories.map((entry) => entry.category)),
+      catalog,
+    );
+    if (inGroup.length < 2 || !decoy) return null;
+    return {
+      words: shuffle(inGroup).slice(0, includeAll ? undefined : 8),
+      groups: shuffle([only, decoy]),
+    };
+  }
+  const usable = words.filter((word) => fitsBoard(word, categories));
   const choices = shuffle(categories);
   if (usable.length < 2 || choices.length < 2) return null;
 
@@ -21,9 +53,7 @@ export function buildGroupBoard<T extends BoardWord>(
         all.flatMap((word) => word.categories.map((entry) => entry.categoryId)),
       );
       const groups = choices.filter((choice) => used.has(choice.id));
-      const playable = all.filter((word) =>
-        isUsableWord(ActivityType.group, word, groups),
-      );
+      const playable = all.filter((word) => fitsBoard(word, groups));
       if (groups.length >= 2 && playable.length === all.length)
         return { words: shuffle(all), groups };
       if (playable.length === all.length) break;

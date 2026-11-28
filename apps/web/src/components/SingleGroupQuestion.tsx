@@ -5,6 +5,7 @@ import { DragDropProvider, useDraggable, useDroppable } from '@dnd-kit/react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { AnswerResult } from '../lib/game';
 import { gameDragSensors } from './game-drag-sensors';
+import { WordImage } from './word-image';
 
 type Choice = { id: string; titleVi: string };
 
@@ -86,6 +87,7 @@ function GroupTarget({
 
 export function SingleGroupQuestion({
   word,
+  imageKey,
   choices,
   speaker,
   feedback,
@@ -94,6 +96,7 @@ export function SingleGroupQuestion({
   onSpeak,
 }: {
   word: string;
+  imageKey: string | null;
   choices: Choice[];
   speaker: ReactNode;
   feedback: AnswerResult | null;
@@ -140,6 +143,13 @@ export function SingleGroupQuestion({
     >
       <div className="single-group-stage game-question-body">
         <div className="group-word">
+          {imageKey ? (
+            <WordImage
+              imageKey={imageKey}
+              alt={`Tranh minh họa cho từ ${word}`}
+              className="game-word-image group-word-image"
+            />
+          ) : null}
           <motion.div
             className="word-flight"
             animate={{

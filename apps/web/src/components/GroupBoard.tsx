@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { CornerDownLeft } from 'lucide-react';
 import type { GameItem } from '../lib/game';
 import { gameDragSensors } from './game-drag-sensors';
+import { WordImage } from './word-image';
 
 type Group = { id: string; titleVi: string };
 type Placements = Record<string, string>;
@@ -45,6 +46,13 @@ function WordTile({
           if (!isDragging) onSelect();
         }}
       >
+        {item.imageKey ? (
+          <WordImage
+            imageKey={item.imageKey}
+            alt=""
+            className="board-tile-image"
+          />
+        ) : null}
         <span>{String(item.prompt.lemma)}</span>
         {wrong ? <small>Đúng: {item.correction?.label}</small> : null}
       </button>

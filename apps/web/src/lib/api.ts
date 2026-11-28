@@ -93,13 +93,29 @@ export function afterAuthPath(me: StudentMe): string {
   return `/path/${me.gradeId}`;
 }
 
+// Held so Chrome does not garbage-collect the utterance and stop mid-word.
+let currentUtterance: SpeechSynthesisUtterance | null = null;
+
 export function speakWord(word: string) {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
+  const synth = window.speechSynthesis;
+  const wasSpeaking = synth.speaking || synth.pending;
+  synth.cancel();
   const u = new SpeechSynthesisUtterance(word);
   u.lang = 'en-US';
   u.rate = 0.85;
-  window.speechSynthesis.speak(u);
+  u.onend = () => {
+    if (currentUtterance === u) currentUtterance = null;
+  };
+  currentUtterance = u;
+  const play = () => {
+    if (currentUtterance !== u) return;
+    synth.resume();
+    synth.speak(u);
+  };
+  // Speaking right after cancel() clips the word in Chrome and Safari.
+  if (wasSpeaking) window.setTimeout(play, 150);
+  else play();
 }
 
 export function spellWord(word: string) {

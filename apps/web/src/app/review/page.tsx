@@ -40,6 +40,7 @@ import {
   type ReviewSession,
   type WordbookData,
 } from '../../lib/learning';
+import { WordImage } from '../../components/word-image';
 
 type Phase = 'loading' | 'intro' | 'playing' | 'result';
 
@@ -468,6 +469,13 @@ export default function ReviewPage() {
               exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: reducedMotion ? 0 : 0.18 }}
             >
+              {question.imageKey ? (
+                <WordImage
+                  imageKey={question.imageKey}
+                  alt="Tranh minh họa cho nghĩa của từ"
+                  className="game-word-image review-word-image"
+                />
+              ) : null}
               <p className="learning-kicker">Nghĩa của từ nào?</p>
               <h1 ref={heading} tabIndex={-1}>
                 {question.meaningVi}

@@ -1,5 +1,6 @@
 import { ActivityType, Prisma } from '@prisma/client';
 import { buildGroupBoard } from '../play/group-board';
+import type { CatalogCategory } from '../play/group-distractors';
 import {
   gameLemmaProblem,
   isGameLemma,
@@ -48,11 +49,11 @@ export function playability(
       category: { id: string; slug: string; titleVi: string };
     }[];
   },
-  choices: CategoryChoice[],
+  catalog: CatalogCategory[],
 ) {
   return Object.fromEntries(
     Object.values(ActivityType).map((activity) => {
-      const usable = isUsableWord(activity, word, choices);
+      const usable = isUsableWord(activity, word, catalog);
       const problem = gameLemmaProblem(word.lemma);
       const reason = usable
         ? null
@@ -65,17 +66,22 @@ export function playability(
               : problem === 'length'
                 ? `Trò chơi hỗ trợ tối đa ${MAX_GAME_LETTERS} chữ cái.`
                 : activity === 'group'
-                  ? 'Cần nhóm đúng và ít nhất một nhóm sai trong unit.'
+                  ? 'Cần gắn ít nhất một nhóm cho từ trong unit.'
                   : 'Cần ít nhất hai chữ cái khác nhau.';
       return [activity, { usable, reason }];
     }),
   ) as Record<ActivityType, { usable: boolean; reason: string | null }>;
 }
-export function boardAvailable(words: ReturnType<typeof flattenWord>[]) {
+export function boardAvailable(
+  words: ReturnType<typeof flattenWord>[],
+  catalog: CatalogCategory[],
+) {
   return (
     buildGroupBoard(
       words.filter((word) => isGameLemma(word.lemma)),
       choicesFor(words),
+      false,
+      catalog,
     ) !== null
   );
 }

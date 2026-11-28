@@ -75,6 +75,7 @@ export function GameQuestion({
     return (
       <SingleGroupQuestion
         word={String(prompt.lemma ?? '')}
+        imageKey={item.imageKey}
         choices={(prompt.choices as Choice[]) ?? []}
         speaker={speaker(`Nghe từ ${String(prompt.lemma ?? '')}`)}
         feedback={feedback}
@@ -163,7 +164,7 @@ export function GameQuestion({
       className={`game-question-body spelling-stage${isListen ? ' spelling-stage--listen' : ''}`}
     >
       <div className="audio-cue">
-        {isListen && item.imageKey ? (
+        {item.imageKey ? (
           <WordImage
             imageKey={item.imageKey}
             alt="Minh họa cho từ đang nghe"
@@ -186,7 +187,7 @@ export function GameQuestion({
         slots={slots}
         wordLengths={wordLengths}
         separators={separators}
-        reusable={activity === 'scramble'}
+        reusable
         picked={picked}
         setPicked={setPicked}
         locked={locked}
