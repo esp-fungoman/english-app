@@ -900,8 +900,7 @@ h1 {
 .word-cue {
   display: grid;
   justify-items: center;
-  gap: 0.2rem;
-  margin: 0.75rem 0 0.2rem;
+  gap: 1.5rem;
 }
 .word-cue span {
   color: var(--muted);
@@ -926,7 +925,7 @@ h1 {
   width: 100%;
 }
 .odd-bank {
-  margin: 1rem 0;
+  margin: 0 0 1rem;
 }
 .letter-tile,
 .letter-placeholder,
@@ -3062,10 +3061,7 @@ h1 {
   background: #fff4dd;
 }
 .odd-letter-stage {
-  gap: 1.5rem;
-}
-.word-cue {
-  margin: 0;
+  gap: 0.6rem;
 }
 .word-cue strong {
   line-height: 1.15;

@@ -96,13 +96,13 @@ export function GameQuestion({
     return (
       <div className="game-question-body odd-letter-stage">
         <div className="word-cue">
-          <span>Từ của bạn</span>
           <WordImage
             imageKey={item.imageKey}
             alt="Tranh minh họa cho từ của bạn"
             className="game-word-image"
             fallback={<strong>{String(prompt.lemma ?? '')}</strong>}
           />
+          <span>Từ của bạn</span>
         </div>
         <div className="letter-bank odd-bank" aria-label="Chọn chữ cái thừa">
           <AnimatePresence mode="popLayout">
