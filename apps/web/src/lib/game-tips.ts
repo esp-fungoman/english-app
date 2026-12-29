@@ -7,7 +7,7 @@ export const GAME_TIPS: Record<Activity, readonly string[]> = {
     'Xem kết quả rồi bấm Tiếp tục để chơi từ kế tiếp.',
   ],
   odd_letter: [
-    'Nhìn từ mẫu ở trên. Dãy chữ bên dưới có một chữ thừa.',
+    'Nhìn tranh (hoặc từ mẫu) ở trên. Dãy chữ bên dưới có một chữ thừa.',
     'Chạm chữ không thuộc từ để bỏ.',
     'Xem kết quả rồi bấm Tiếp tục. Không có tim, cứ bình tĩnh nhé!',
   ],

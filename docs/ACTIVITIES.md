@@ -23,7 +23,7 @@ Cả chế độ Từng từ và Bảng phân nhóm đều dùng hết từ hợ
 
 ## odd_letter
 
-Giữ nguyên thứ tự chữ cái của lemma và chèn đúng 1 chữ thừa ngẫu nhiên, không có trong từ, vào vị trí ngẫu nhiên (kể cả đầu hoặc cuối). Ví dụ: dog → dong hoặc dogn. Cụm từ giữ khoảng trống giữa các từ; khoảng trống không chọn được. API lưu đáp án của câu để chấm và khôi phục sau tải lại; giao diện chỉ hiển thị các ô chữ. Học sinh chọn chữ bỏ.
+Giữ nguyên thứ tự chữ cái của lemma và chèn đúng 1 chữ thừa ngẫu nhiên, không có trong từ, vào vị trí ngẫu nhiên (kể cả đầu hoặc cuối). Ví dụ: dog → dong hoặc dogn. Cụm từ giữ khoảng trống giữa các từ; khoảng trống không chọn được. API lưu đáp án của câu để chấm và khôi phục sau tải lại; giao diện hiện tranh của từ ở trên và các ô chữ bên dưới, không hiện từ mẫu. Từ chưa có ảnh hoặc ảnh không tải được thì hiện từ mẫu thay tranh. Học sinh chọn chữ bỏ.
 
 ## scramble
 

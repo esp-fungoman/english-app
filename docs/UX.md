@@ -19,7 +19,7 @@
 - Từ, nhóm, ô chữ, khay chữ và nút hành động đủ lớn cho lớp học và điện thoại. Trên desktop, phân nhóm từng từ đặt thẻ từ cạnh các nhóm; bảng phân nhóm đặt khay từ cạnh lưới nhóm 2x2; trò xếp chữ đặt vùng nghe cạnh vùng chữ. Trên điện thoại chúng xếp dọc, cuộn tự nhiên nếu cần.
 - Chỉ báo đúng/sai xuất hiện sau khi API lưu câu trả lời. Vùng phản hồi giữ chỗ ổn định, ngắn gọn và không trách trẻ; nút tiếp tục nằm cạnh phản hồi trên desktop, bên dưới trên điện thoại. Bảng phân nhóm giữ nguyên vị trí từ sau kiểm tra và ghi nhóm đúng cạnh từ sai.
 - Loa chỉ chuyển động trong lúc đọc; tile và phản hồi chuyển trạng thái khoảng 150–250 ms, màn kết quả chậm hơn một chút. Không có hiệu ứng lặp khi trẻ đang suy nghĩ. Reduced motion bỏ chuyển động nhưng giữ trạng thái, thông điệp và thứ tự focus.
-- Màn kết quả ưu tiên điểm thật của lượt chơi. Chỉ chúc mừng sao mới khi tiến độ unit xác nhận hoạt động vừa đạt; nếu không tải được tiến độ, chỉ hiện điểm lượt chơi. Ảnh từ là tùy chọn, không tạo khung trống; ở trò nghe, alt của ảnh không tiết lộ chữ tiếng Anh.
+- Màn kết quả ưu tiên điểm thật của lượt chơi. Chỉ chúc mừng sao mới khi tiến độ unit xác nhận hoạt động vừa đạt; nếu không tải được tiến độ, chỉ hiện điểm lượt chơi. Ảnh từ là tùy chọn, không tạo khung trống; ở trò nghe và trò tìm chữ cái thừa, alt của ảnh không tiết lộ chữ tiếng Anh.
 
 ## Admin: kho từ và lịch học
 
